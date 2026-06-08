@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+  <title>STREAMING KC • Sua TV Online</title>
+  <!-- Font Awesome 6 para ícones -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #2b1e3a, #0f0c1f);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #f0e6ff;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Partículas decorativas de fundo */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+      animation: float 15s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0% { transform: translateY(0) translateX(0) scale(1); opacity: 0.3; }
+      50% { transform: translateY(-40px) translateX(20px) scale(1.5); opacity: 0.1; }
+      100% { transform: translateY(0) translateX(0) scale(1); opacity: 0.3; }
+    }
+
+    /* Tela de abertura (splash) */
+    .splash-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #1a0e2b, #2d1b4a);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      animation: fadeOutSplash 0.8s ease-in-out 2.5s forwards;
+      pointer-events: none;
+    }
+
+    .splash-text {
+      font-size: clamp(4rem, 15vw, 8rem);
+      font-weight: 800;
+      letter-spacing: 0.3em;
+      background: linear-gradient(45deg, #ff6b9d, #c44dff, #6e8efb);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 0 20px #b44dff);
+      animation: pulseSplash 1.2s infinite alternate;
+    }
+
+    @keyframes pulseSplash {
+      0% { transform: scale(0.9); opacity: 0.8; }
+      100% { transform: scale(1.1); opacity: 1; filter: drop-shadow(0 0 35px #ff7b9c); }
+    }
+
+    @keyframes fadeOutSplash {
+      0% { opacity: 1; visibility: visible; }
+      100% { opacity: 0; visibility: hidden; }
+    }
+
+    /* Conteúdo principal */
+    .main-content {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Cabeçalho */
+    header {
+      text-align: center;
+      padding: 70px 20px 30px;
+      backdrop-filter: blur(10px);
+      background: rgba(20, 10, 35, 0.5);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .logo {
+      font-size: 3.5em;
+      font-weight: 800;
+      background: linear-gradient(to right, #ff9a9e, #fecfef, #c2a6ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 30px rgba(255, 100, 150, 0.7);
+      letter-spacing: 4px;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: #ccb3ff;
+      font-size: 1.2em;
+      font-weight: 300;
+      letter-spacing: 3px;
+    }
+
+    /* Barra de pesquisa */
+    .search-container {
+      display: flex;
+      justify-content: center;
+      margin: 25px 20px 10px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(15px);
+      border-radius: 50px;
+      padding: 8px 25px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      width: 100%;
+      max-width: 500px;
+      transition: all 0.3s;
+    }
+
+    .search-box:focus-within {
+      border-color: #ff7b9c;
+      box-shadow: 0 0 25px rgba(255, 100, 150, 0.5);
+    }
+
+    .search-box i {
+      color: #d9b3ff;
+      font-size: 1.2em;
+    }
+
+    .search-box input {
+      background: transparent;
+      border: none;
+      padding: 10px 15px;
+      font-size: 1em;
+      color: white;
+      width: 100%;
+      outline: none;
+    }
+
+    .search-box input::placeholder {
+      color: #b8a6d9;
+    }
+
+    /* Navegação */
+    nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin: 20px 20px 40px;
+    }
+
+    .nav-btn {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #f0e6ff;
+      padding: 12px 28px;
+      border-radius: 40px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1em;
+    }
+
+    .nav-btn i {
+      font-size: 1.1em;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background: linear-gradient(135deg, #ff6b9d, #b44dff);
+      border-color: transparent;
+      box-shadow: 0 8px 25px rgba(180, 80, 255, 0.6);
+      transform: translateY(-2px);
+    }
+
+    /* Grid de canais */
+    .channel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      padding: 20px 40px 60px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .channel-card {
+      background: rgba(30, 15, 50, 0.6);
+      backdrop-filter: blur(20px);
+      border-radius: 28px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .channel-card:hover {
+      transform: translateY(-12px);
+      border-color: #ff7b9c;
+      box-shadow: 0 25px 45px rgba(200, 100, 255, 0.4);
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      height: 200px;
+      background: #1a0e2b;
+      border-bottom: 2px solid #b44dff;
+    }
+
+    .video-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .live-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: #ff3860;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8em;
+      font-weight: bold;
+      letter-spacing: 1px;
+      box-shadow: 0 0 15px #ff3860;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .channel-info {
+      padding: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .channel-name {
+      font-weight: 700;
+      font-size: 1.2em;
+      color: #f0e6ff;
+    }
+
+    .channel-actions i {
+      color: #b8a6d9;
+      margin-left: 15px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 1.2em;
+    }
+
+    .channel-actions i:hover {
+      color: #ff7b9c;
+      transform: scale(1.2);
+    }
+
+    .fav-active {
+      color: #ff3b6e !important;
+    }
+
+    /* Rodapé */
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #7d6b91;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      background: rgba(15, 5, 25, 0.5);
+      font-size: 0.9em;
+      margin-top: auto;
+    }
+
+    /* Mensagem quando não há resultado */
+    .no-results {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px;
+      font-size: 1.5em;
+      color: #b8a6d9;
+    }
+
+    @media (max-width: 650px) {
+      .logo {
+        font-size: 2.5em;
+      }
+      .channel-grid {
+        padding: 20px 15px;
+        gap: 20px;
+      }
+      .nav-btn {
+        padding: 10px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+<!-- Partículas de fundo -->
+<div class="particles" id="particles"></div>
+
+<!-- Tela de abertura -->
+<div class="splash-screen">
+  <h1 class="splash-text">STRIMG KC</h1>
+</div>
+
+<div class="main-content">
+  <header>
+    <h1 class="logo">STREAMING KC</h1>
+    <p class="subtitle">ao vivo • 24h</p>
+  </header>
+
+  <!-- Barra de pesquisa -->
+  <div class="search-container">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="Buscar canais...">
+    </div>
+  </div>
+
+  <!-- Menu navegação com ícones -->
+  <nav>
+    <button class="nav-btn active" data-filter="all"><i class="fas fa-home"></i> Todos</button>
+    <button class="nav-btn" data-filter="live"><i class="fas fa-broadcast-tower"></i> Ao Vivo</button>
+    <button class="nav-btn" data-filter="fav"><i class="fas fa-heart"></i> Favoritos</button>
+    <button class="nav-btn" id="refreshBtn"><i class="fas fa-sync-alt"></i> Atualizar</button>
+  </nav>
+
+  <!-- Grid de canais -->
+  <div class="channel-grid" id="channelGrid">
+    <!-- Canais inseridos via JavaScript -->
+  </div>
+
+  <footer>
+    <p>© 2025 STREAMING KC • Transformando sua experiência digital</p>
+  </footer>
+</div>
+
+<script>
+  (function() {
+    // ----- DADOS DOS CANAIS (IDs reais do YouTube para live) -----
+    const channels = [
+      { 
+        id: 'UC4R8DWoMoI7CAwX8_LjQHig', 
+        name: '🎵 Music Live', 
+        category: 'live',
+        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UC4R8DWoMoI7CAwX8_LjQHig'
+      },
+      { 
+        id: 'UC16niRr50-MSBwiO3YDb3RA', 
+        name: '🌍 News 24/7', 
+        category: 'live',
+        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UC16niRr50-MSBwiO3YDb3RA'
+      },
+      { 
+        id: 'UCSJ4gkVC6NrvII8umztf0Ow', 
+        name: '🎮 GamePlay TV', 
+        category: 'live',
+        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCSJ4gkVC6NrvII8umztf0Ow'
+      },
+      { 
+        id: 'UCX6OQ3DkcsbYNE6H8uQQuVA', 
+        name: '🔥 MrBeast Live', 
+        category: 'live',
+        embedUrl: 'https://www.youtube.com/embed/live_stream?channel=UCX6OQ3DkcsbYNE6H8uQQuVA'
+      }
+    ];
+
+    // Armazenamento local para favoritos
+    let favorites = JSON.parse(localStorage.getItem('kc_favorites')) || [];
+
+    // Elementos do DOM
+    const grid = document.getElementById('channelGrid');
+    const searchInput = document.getElementById('searchInput');
+    const filterButtons = document.querySelectorAll('.nav-btn[data-filter]');
+    const refreshBtn = document.getElementById('refreshBtn');
+
+    // Função para salvar favoritos
+    function saveFavorites() {
+      localStorage.setItem('kc_favorites', JSON.stringify(favorites));
+    }
+
+    // Alternar favorito
+    function toggleFavorite(channelId) {
+      if (favorites.includes(channelId)) {
+        favorites = favorites.filter(id => id !== channelId);
+      } else {
+        favorites.push(channelId);
+      }
+      saveFavorites();
+      renderChannels(getCurrentFilter());
+    }
+
+    // Obter filtro ativo baseado no botão selecionado
+    function getCurrentFilter() {
+      const activeBtn = document.querySelector('.nav-btn.active');
+      return activeBtn ? activeBtn.getAttribute('data-filter') : 'all';
+    }
+
+    // Renderizar canais com base no filtro e busca
+    function renderChannels(filter = 'all', searchTerm = '') {
+      grid.innerHTML = '';
+      
+      let filteredChannels = channels.filter(channel => {
+        // Filtro de categoria
+        if (filter === 'fav') {
+          return favorites.includes(channel.id);
+        } else if (filter === 'live') {
+          return channel.category === 'live';
+        }
+        return true; // 'all'
+      });
+
+      // Aplicar busca textual
+      if (searchTerm.trim() !== '') {
+        const term = searchTerm.toLowerCase();
+        filteredChannels = filteredChannels.filter(ch => 
+          ch.name.toLowerCase().includes(term)
+        );
+      }
+
+      if (filteredChannels.length === 0) {
+        grid.innerHTML = `<div class="no-results"><i class="far fa-frown"></i> Nenhum canal encontrado</div>`;
+        return;
+      }
+
+      filteredChannels.forEach(channel => {
+        const isFav = favorites.includes(channel.id);
+        const card = document.createElement('div');
+        card.className = 'channel-card';
+        card.setAttribute('data-id', channel.id);
+        
+        card.innerHTML = `
+          <div class="video-wrapper">
+            <iframe src="${channel.embedUrl}" allowfullscreen loading="lazy"></iframe>
+            <span class="live-badge"><i class="fas fa-circle" style="font-size: 0.5em; color: #ff4d4d;"></i> AO VIVO</span>
+          </div>
+          <div class="channel-info">
+            <span class="channel-name">${channel.name}</span>
+            <div class="channel-actions">
+              <i class="fas fa-heart ${isFav ? 'fav-active' : ''}" data-fav="${channel.id}" title="Favoritar"></i>
+              <i class="fas fa-expand" data-fullscreen="${channel.id}" title="Tela cheia"></i>
+            </div>
+          </div>
+        `;
+        
+        grid.appendChild(card);
+      });
+
+      // Adicionar eventos aos ícones de coração e fullscreen
+      document.querySelectorAll('.fa-heart').forEach(icon => {
+        icon.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const channelId = this.getAttribute('data-fav');
+          toggleFavorite(channelId);
+        });
+      });
+
+      document.querySelectorAll('.fa-expand').forEach(icon => {
+        icon.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const channelId = this.getAttribute('data-fullscreen');
+          const iframe = document.querySelector(`.channel-card[data-id="${channelId}"] iframe`);
+          if (iframe) {
+            if (iframe.requestFullscreen) {
+              iframe.requestFullscreen();
+            } else if (iframe.webkitRequestFullscreen) {
+              iframe.webkitRequestFullscreen();
+            }
+          }
+        });
+      });
+    }
+
+    // Atualizar classes dos botões de filtro
+    function setActiveFilterButton(filter) {
+      filterButtons.forEach(btn => {
+        const btnFilter = btn.getAttribute('data-filter');
+        if (btnFilter === filter) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+    }
+
+    // Event Listeners para botões de filtro
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const filter = this.getAttribute('data-filter');
+        setActiveFilterButton(filter);
+        renderChannels(filter, searchInput.value);
+      });
+    });
+
+    // Busca em tempo real
+    searchInput.addEventListener('input', function() {
+      const currentFilter = getCurrentFilter();
+      renderChannels(currentFilter, this.value);
+    });
+
+    // Botão refresh (recarrega iframes)
+    refreshBtn.addEventListener('click', function() {
+      const currentFilter = getCurrentFilter();
+      renderChannels(currentFilter, searchInput.value);
+      // Pequena animação no ícone
+      this.querySelector('i').style.transform = 'rotate(360deg)';
+      setTimeout(() => {
+        if(this.querySelector('i')) this.querySelector('i').style.transform = '';
+      }, 600);
+    });
+
+    // Gerar partículas de fundo dinamicamente
+    function createParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 30; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        const size = Math.random() * 60 + 10;
+        particle.style.width = size + 'px';
+        particle.style.height = size + 'px';
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.top = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 10 + 's';
+        particle.style.animationDuration = Math.random() * 20 + 15 + 's';
+        container.appendChild(particle);
+      }
+    }
+
+    // Inicialização
+    createParticles();
+    renderChannels('all');
+
+    // Remover tela de abertura após animação (já está no CSS, mas garantimos)
+    setTimeout(() => {
+      const splash = document.querySelector('.splash-screen');
+      if (splash) splash.style.display = 'none';
+    }, 3300);
+  })();
+</script>
+</body>
+</html>
